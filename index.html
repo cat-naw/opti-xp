@@ -180,6 +180,32 @@ textarea{
 
 .full{grid-column:1/-1}
 
+/* Cases des lieux */
+.locations{
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:18px;
+    margin-top:4px;
+}
+
+.locations label{
+    display:flex;
+    align-items:center;
+    gap:5px;
+    font-size:14px;
+    font-weight:normal;
+    cursor:pointer;
+    margin:0;
+}
+
+.locations input{
+    width:17px;
+    height:17px;
+    margin:0;
+    accent-color:#9b7046;
+}
+
 @media(max-width:550px){
     body{padding:8px}
     .settings{grid-template-columns:1fr}
@@ -238,11 +264,22 @@ textarea{
 
 <div class="field">
 <label>Lieu</label>
-<select id="place" onchange="updateLifeLabel()">
-<option value="terrain">Terrain</option>
-<option value="dome">Dôme</option>
-<option value="loge">Loge</option>
-</select>
+<div class="locations">
+<label>
+<input type="checkbox" name="location" value="terrain" checked>
+Terrain
+</label>
+
+<label>
+<input type="checkbox" name="location" value="dome">
+Dôme
+</label>
+
+<label>
+<input type="checkbox" name="location" value="loge">
+Loge
+</label>
+</div>
 </div>
 
 <div class="field full">
@@ -383,7 +420,6 @@ const units=[
 {name:"Tank d'élite",life:80,attack:160,def:1}
 ];
 
-// Tampon disponible
 let availableBuffer=Array(units.length).fill(0);
 
 
@@ -532,9 +568,19 @@ setTimeout(()=>closeModal("bufferOverlay"),500);
 // PARAMETRES
 // =====================================
 
+function getSelectedPlace(){
+
+const selected=document.querySelector(
+'input[name="location"]:checked'
+);
+
+return selected ? selected.value : "terrain";
+
+}
+
 function updateLifeLabel(){
 
-const place=document.getElementById("place").value;
+const place=getSelectedPlace();
 
 const labels={
 terrain:"Bonus de vie en terrain (en %)",
@@ -545,6 +591,30 @@ loge:"Bonus de vie en loge (en %)"
 document.getElementById("lifeLabel").textContent=labels[place];
 
 }
+
+// Une seule case de lieu peut être cochée.
+document.querySelectorAll('input[name="location"]').forEach(box=>{
+
+box.addEventListener("change",()=>{
+
+if(box.checked){
+
+document.querySelectorAll('input[name="location"]').forEach(other=>{
+if(other!==box)other.checked=false;
+});
+
+}else{
+
+// Il doit toujours rester un lieu sélectionné.
+box.checked=true;
+
+}
+
+updateLifeLabel();
+
+});
+
+});
 
 function getNumber(id){
 
@@ -605,10 +675,6 @@ riposte:0
 // ARRONDIS DYNAMIQUES
 // =====================================
 
-// 100 -> dizaine supérieure
-// 1 000 -> centaine supérieure
-// 1 000 000 -> 100 000 supérieurs
-
 function roundDynamic(value){
 
 if(value<=0)return 0;
@@ -628,9 +694,6 @@ return Math.round(n).toLocaleString("fr-FR");
 // =====================================
 // CALCUL DES DEGATS NECESSAIRES
 // =====================================
-
-// Chaque unité doit perdre toutes ses vies
-// pour être considérée comme éliminée.
 
 function damageToKillArmy(counts,lifePercent){
 
@@ -653,9 +716,6 @@ return total;
 // =====================================
 // CALCUL DE LA FDF
 // =====================================
-
-// FDF + bonus doit être supérieur ou égal
-// aux vies totales de l'armée adverse.
 
 function requiredFDF(damage,percent){
 
@@ -692,23 +752,18 @@ let remaining=damage;
 const selected=Array(units.length).fill(0);
 let totalAvailable=0;
 
-// On parcourt les unités dans l'ordre demandé.
 for(let i=0;i<units.length;i++){
 
 const u=units[i];
 const available=availableBuffer[i];
 
-// Vie effective par unité avec les bonus.
 const effectiveLife=u.life+bonus(u.life,lifePercent);
 
 totalAvailable+=available*effectiveLife;
 
 if(remaining<=0 || available===0)continue;
 
-// Nombre d'unités nécessaires de cette catégorie.
 const needed=Math.ceil(remaining/effectiveLife);
-
-// On ne dépasse jamais le nombre disponible.
 const take=Math.min(needed,available);
 
 selected[i]=take;
@@ -771,42 +826,28 @@ const enemyLifeBonus=getNumber("enemyLifeBonus");
 // 1. ATTAQUE
 // =====================================
 
-// Bonus d'attaque :
-// spécialisation sélectionnée
-// + mandibule
-// + bonus d'alliance.
-
 const myAttackPercent=
 spec+
 myMandible*5+
 myAllianceBonus.attack;
-
-// Bonus de vie adverse :
-// bonus saisi (lieu + carapace)
-// + spécialisation maximale 10 %
-// + bonus de vie de l'alliance.
 
 const enemyTotalLifePercent=
 enemyLifeBonus+
 10+
 enemyAllianceBonus.life;
 
-// Total des vies à éliminer.
 const requiredDamage=damageToKillArmy(
 counts,
 enemyTotalLifePercent
 );
 
-// FDF minimale.
 const rawFDF=requiredFDF(
 requiredDamage,
 myAttackPercent
 );
 
-// Arrondi dynamique.
 const finalFDF=roundDynamic(rawFDF);
 
-// Bonus d'attaque affiché.
 const finalAttackBonus=bonus(
 finalFDF,
 myAttackPercent
@@ -817,56 +858,43 @@ myAttackPercent
 // 2. RIPOSTE ADVERSE
 // =====================================
 
-// Défense totale avant la première salve.
 let enemyDefense=0;
 
 units.forEach((u,i)=>{
 enemyDefense+=counts[i]*u.def;
 });
 
-// Riposte :
-// moral 10 %
-// + spécialisation maximale 10 %
-// + mandibule adverse
-// + bonus d'alliance adverse.
-
 const enemyRipostePercent=
 20+
 enemyMandible*5+
 enemyAllianceBonus.riposte;
 
-// Bonus de riposte arrondi inférieur.
 const riposteBonus=bonus(
 enemyDefense,
 enemyRipostePercent
 );
 
-const riposteDamage=enemyDefense+riposteBonus;
+const normalRiposte=enemyDefense+riposteBonus;
+
+// La riposte ne représente que 10 % de sa valeur normale.
+const riposteDamage=Math.floor(normalRiposte*0.10);
 
 
 // =====================================
 // 3. TAMPON
 // =====================================
 
-// Bonus de vie du tampon :
-// carapace
-// + spécialisation maximale 10 %
-// + bonus de vie de ton alliance.
-
 const bufferLifePercent=
 myCarapace*5+
 10+
 myAllianceBonus.life;
 
-// Vies de base nécessaires avant arrondi.
 const rawBuffer=Math.ceil(
 riposteDamage/(1+bufferLifePercent/100)
 );
 
-// Arrondi dynamique.
 const finalBuffer=roundDynamic(rawBuffer);
 
-// Sélection des unités disponibles.
 const bufferResult=calculateBuffer(
 riposteDamage,
 bufferLifePercent
@@ -958,7 +986,10 @@ availableBuffer=Array(units.length).fill(0);
 document.getElementById("enemyAlliance").value="other";
 document.getElementById("myAlliance").value="other";
 
-document.getElementById("place").value="terrain";
+document.querySelectorAll('input[name="location"]').forEach(box=>{
+box.checked=box.value==="terrain";
+});
+
 document.getElementById("enemyLifeBonus").value=0;
 
 document.getElementById("enemyMandible").value=0;
@@ -970,11 +1001,16 @@ document.getElementById("specialization").value=0;
 document.getElementById("armyPaste").value="";
 document.getElementById("bufferPaste").value="";
 
+document.getElementById("importMessage").textContent="";
+document.getElementById("bufferMessage").textContent="";
+
 document.getElementById("results").style.display="none";
 
 updateLifeLabel();
 
 }
+
+updateLifeLabel();
 
 </script>
 </body>
