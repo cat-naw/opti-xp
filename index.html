@@ -8,61 +8,34 @@
 <style>
 *{box-sizing:border-box}
 body{
-    margin:0;
-    padding:15px;
-    background:#e8d2a8;
-    color:#3b2818;
+    margin:0;padding:15px;
+    background:#e8d2a8;color:#3b2818;
     font-family:Arial,sans-serif;
 }
-h1{
-    text-align:center;
-    color:#5a321c;
-    margin:10px 0 20px;
-}
-h2{
-    font-size:18px;
-    margin:0 0 12px;
-}
+h1{text-align:center;color:#5a321c;margin:10px 0 20px}
+h2{font-size:18px;margin:0 0 12px}
 .container{max-width:950px;margin:auto}
 .panel{
-    background:#f3dfb9;
-    border:1px solid #9b7046;
-    border-radius:7px;
-    padding:13px;
-    margin-bottom:15px;
+    background:#f3dfb9;border:1px solid #9b7046;
+    border-radius:7px;padding:13px;margin-bottom:15px;
 }
-button,select,input{
-    font:inherit;
-    color:#3b2818;
-}
+button,input,select{font:inherit;color:#3b2818}
 button{
-    background:#9b7046;
-    color:white;
-    border:0;
-    border-radius:5px;
-    padding:9px 13px;
-    cursor:pointer;
+    background:#9b7046;color:white;border:0;
+    border-radius:5px;padding:9px 13px;cursor:pointer;
 }
 button:hover{background:#795331}
 input,select{
-    background:#fff8e9;
-    border:1px solid #9b7046;
-    border-radius:4px;
-    padding:7px;
-    width:100%;
+    background:#fff8e9;border:1px solid #9b7046;
+    border-radius:4px;padding:7px;width:100%;
 }
-table{
-    width:100%;
-    border-collapse:collapse;
-    font-size:14px;
-}
-th,td{
-    border:1px solid #b18b61;
-    padding:5px;
-    text-align:center;
-}
-th{background:#e5c99d}
-td:first-child{text-align:left}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border:1px solid #b18b61;padding:6px;text-align:center}
+th{background:#9b7046;color:white}
+tbody tr:nth-child(odd) td{background:#f3dfb9}
+tbody tr:nth-child(even) td{background:#e8cda0}
+td:first-child{text-align:left;font-weight:bold}
+td input{background:#fffaf0;text-align:center}
 .unit-input{min-width:85px}
 .settings{
     display:grid;
@@ -70,442 +43,613 @@ td:first-child{text-align:left}
     gap:12px;
 }
 .field label{
-    display:block;
-    font-weight:bold;
-    font-size:13px;
-    margin-bottom:5px;
+    display:block;font-weight:bold;
+    font-size:13px;margin-bottom:5px;
 }
-.field input,.field select{width:100%}
-.full{grid-column:1/-1}
 .results{
-    display:none;
-    font-size:17px;
-    font-weight:bold;
-    line-height:1.9;
+    display:none;font-size:17px;
+    font-weight:bold;line-height:1.9;
 }
 .result-number{font-size:21px}
 .overlay{
-    display:none;
-    position:fixed;
-    inset:0;
-    background:#0009;
-    align-items:center;
-    justify-content:center;
-    padding:15px;
-    z-index:10;
+    display:none;position:fixed;inset:0;
+    background:#0009;align-items:center;
+    justify-content:center;padding:15px;z-index:10;
 }
 .modal{
-    background:#f3dfb9;
-    border:2px solid #9b7046;
-    border-radius:8px;
-    padding:15px;
-    width:100%;
-    max-width:550px;
+    background:#f3dfb9;border:2px solid #9b7046;
+    border-radius:8px;padding:15px;
+    width:100%;max-width:550px;
 }
 textarea{
-    width:100%;
-    height:180px;
-    resize:vertical;
-    padding:10px;
-    background:#fff8e9;
-    border:1px solid #9b7046;
-    border-radius:5px;
+    width:100%;height:180px;resize:vertical;
+    padding:10px;background:#fff8e9;
+    border:1px solid #9b7046;border-radius:5px;
     font:14px Arial;
 }
 .actions{
-    display:flex;
-    gap:8px;
-    justify-content:flex-end;
-    margin-top:12px;
+    display:flex;gap:8px;
+    justify-content:flex-end;margin-top:12px;
 }
+.table-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.heading{
+    display:flex;align-items:center;gap:9px;
+}
+.add-button{
+    width:27px;height:27px;padding:0;
+    border-radius:50%;font-weight:bold;
+    font-size:20px;line-height:27px;
+}
+.buffer-list{
+    margin-top:8px;
+    font-size:15px;
+    font-weight:normal;
+    line-height:1.7;
+}
+.buffer-list strong{font-weight:bold}
+.error{color:#8b2525}
+.full{grid-column:1/-1}
 @media(max-width:550px){
     body{padding:8px}
     .settings{grid-template-columns:1fr}
     .full{grid-column:auto}
     table{font-size:12px}
-    th,td{padding:4px 2px}
+    th,td{padding:5px 3px}
     .unit-input{min-width:65px}
 }
 </style>
 </head>
 <body>
+
 <div class="container">
 
 <h1>Calculateur de combat</h1>
 
 <div class="panel">
-    <h2>Armée adverse</h2>
-    <button onclick="openImport()">Importer l'armée</button>
+<h2>Armée adverse</h2>
 
-    <div style="overflow-x:auto;margin-top:12px">
-    <table>
-        <thead>
-            <tr>
-                <th>Unité</th>
-                <th>Nombre</th>
-                <th>Vie</th>
-                <th>Défense</th>
-            </tr>
-        </thead>
-        <tbody id="armyTable"></tbody>
-    </table>
-    </div>
+<div style="overflow-x:auto">
+<table>
+<thead>
+<tr><th>Unité</th><th>Nombre</th></tr>
+</thead>
+<tbody id="armyTable"></tbody>
+</table>
+</div>
+
+<div class="table-actions">
+<button onclick="openModal('importOverlay')">Importer l'armée</button>
+<button onclick="resetAll()">Réinitialiser</button>
+</div>
 </div>
 
 <div class="panel">
-    <h2>Bonus de l'adversaire</h2>
-    <div class="settings">
+<h2>Défense</h2>
 
-        <div class="field">
-            <label>Type d'alliance</label>
-            <select id="enemyAlliance">
-                <option value="war">Guerrière</option>
-                <option value="neutral" selected>Neutre</option>
-                <option value="peace">Pacifique</option>
-                <option value="other">Autre</option>
-            </select>
-        </div>
+<div class="settings">
 
-        <div class="field">
-            <label>Lieu</label>
-            <select id="place" onchange="updateLifeLabel()">
-                <option value="terrain">Terrain</option>
-                <option value="dome">Dôme</option>
-                <option value="loge">Loge</option>
-            </select>
-        </div>
+<div class="field">
+<label>Type d'alliance</label>
+<select id="enemyAlliance">
+<option value="war">Guerrière</option>
+<option value="neutral">Neutre</option>
+<option value="peace">Pacifique</option>
+<option value="other" selected>Autre</option>
+</select>
+</div>
 
-        <div class="field full">
-            <label id="lifeLabel">Bonus de vie en terrain (en %)</label>
-            <input id="enemyLifeBonus" type="number" min="0" value="0">
-        </div>
+<div class="field">
+<label>Lieu</label>
+<select id="place" onchange="updateLifeLabel()">
+<option value="terrain">Terrain</option>
+<option value="dome">Dôme</option>
+<option value="loge">Loge</option>
+</select>
+</div>
 
-        <div class="field">
-            <label>Mandibule adverse (niveau)</label>
-            <input id="enemyMandible" type="number" min="0" value="0">
-        </div>
+<div class="field full">
+<label id="lifeLabel">Bonus de vie en terrain (en %)</label>
+<input id="enemyLifeBonus" type="number" min="0" value="0">
+</div>
 
-    </div>
+<div class="field">
+<label>Mandibule adverse (niveau)</label>
+<input id="enemyMandible" type="number" min="0" value="0">
+</div>
+
+</div>
 </div>
 
 <div class="panel">
-    <h2>Tes bonus</h2>
-    <div class="settings">
 
-        <div class="field">
-            <label>Mandibule (niveau)</label>
-            <input id="myMandible" type="number" min="0" value="0">
-        </div>
+<div class="heading">
+<h2 style="margin:0">Attaque</h2>
+<button class="add-button" onclick="openModal('bufferOverlay')" title="Importer le tampon disponible">+</button>
+</div>
 
-        <div class="field">
-            <label>Carapace (niveau)</label>
-            <input id="myCarapace" type="number" min="0" value="0">
-        </div>
+<div class="settings" style="margin-top:13px">
 
-        <div class="field">
-            <label>Spécialisation combat</label>
-            <select id="specialization">
-                <option value="0" selected>0 %</option>
-                <option value="2">2 %</option>
-                <option value="4">4 %</option>
-                <option value="6">6 %</option>
-                <option value="8">8 %</option>
-                <option value="10">10 %</option>
-            </select>
-        </div>
+<div class="field">
+<label>Mandibule (niveau)</label>
+<input id="myMandible" type="number" min="0" value="0">
+</div>
 
-    </div>
+<div class="field">
+<label>Carapace (niveau)</label>
+<input id="myCarapace" type="number" min="0" value="0">
+</div>
+
+<div class="field">
+<label>Spécialisation combat</label>
+<select id="specialization">
+<option value="0" selected>0 %</option>
+<option value="2">2 %</option>
+<option value="4">4 %</option>
+<option value="6">6 %</option>
+<option value="8">8 %</option>
+<option value="10">10 %</option>
+</select>
+</div>
+
+</div>
 </div>
 
 <div style="text-align:center;margin:20px">
-    <button onclick="calculate()" style="font-size:17px;padding:12px 35px">
-        Calculer
-    </button>
+<button onclick="calculate()" style="font-size:17px;padding:12px 35px">
+Calculer
+</button>
 </div>
 
 <div class="panel results" id="results">
-    <h2>Résultats</h2>
-    <div id="attackResult"></div>
-    <div id="bufferResult"></div>
+<h2>Résultats</h2>
+<div id="attackResult"></div>
+<div id="bufferResult"></div>
+<div id="bufferUnits" class="buffer-list"></div>
 </div>
 
 </div>
 
-<!-- Fenêtre d'importation -->
+<!-- Fenêtre importation armée adverse -->
 <div class="overlay" id="importOverlay">
-    <div class="modal">
-        <h2>Importer l'armée</h2>
-        <textarea id="armyPaste" placeholder="Colle ici l'armée copiée depuis le jeu..."></textarea>
-        <div class="actions">
-            <button onclick="closeImport()">Annuler</button>
-            <button onclick="importArmy()">Valider</button>
-        </div>
-        <div id="importMessage" style="margin-top:8px;font-size:13px"></div>
-    </div>
+<div class="modal">
+<h2>Importer l'armée adverse</h2>
+<textarea id="armyPaste" placeholder="Colle ici l'armée copiée depuis le jeu..."></textarea>
+<div class="actions">
+<button onclick="closeModal('importOverlay')">Annuler</button>
+<button onclick="importArmy()">Valider</button>
+</div>
+<div id="importMessage" style="margin-top:8px;font-size:13px"></div>
+</div>
+</div>
+
+<!-- Fenêtre importation tampon disponible -->
+<div class="overlay" id="bufferOverlay">
+<div class="modal">
+<h2>Importer le tampon disponible</h2>
+<textarea id="bufferPaste" placeholder="Colle ici les unités disponibles en tampon..."></textarea>
+<div class="actions">
+<button onclick="closeModal('bufferOverlay')">Annuler</button>
+<button onclick="importBuffer()">Valider</button>
+</div>
+<div id="bufferMessage" style="margin-top:8px;font-size:13px"></div>
+</div>
 </div>
 
 <script>
-const units = [
-    {name:"Esclave",life:4,attack:4,def:3},
-    {name:"Maître esclave",life:6,attack:6,def:4},
-    {name:"Jeune soldate",life:16,attack:8,def:7},
-    {name:"Soldate",life:20,attack:11,def:10},
-    {name:"Soldate d'élite",life:26,attack:17,def:14},
-    {name:"Gardienne",life:25,attack:1,def:27},
-    {name:"Gardienne d'élite",life:32,attack:1,def:35},
-    {name:"Tirailleuse",life:12,attack:32,def:10},
-    {name:"Tirailleuse d'élite",life:15,attack:40,def:12},
-    {name:"Jeune légionnaire",life:40,attack:45,def:35},
-    {name:"Légionnaire",life:55,attack:60,def:45},
-    {name:"Légionnaire d'élite",life:60,attack:65,def:50},
-    {name:"Jeune tank",life:40,attack:80,def:1},
-    {name:"Tank",life:70,attack:140,def:1},
-    {name:"Tank d'élite",life:80,attack:160,def:1}
+const units=[
+{name:"Esclave",life:4,attack:4,def:3},
+{name:"Maître esclave",life:6,attack:6,def:4},
+{name:"Jeune soldate",life:16,attack:8,def:7},
+{name:"Soldate",life:20,attack:11,def:10},
+{name:"Soldate d'élite",life:26,attack:17,def:14},
+{name:"Gardienne",life:25,attack:1,def:27},
+{name:"Gardienne d'élite",life:32,attack:1,def:35},
+{name:"Tirailleuse",life:12,attack:32,def:10},
+{name:"Tirailleuse d'élite",life:15,attack:40,def:12},
+{name:"Jeune légionnaire",life:40,attack:45,def:35},
+{name:"Légionnaire",life:55,attack:60,def:45},
+{name:"Légionnaire d'élite",life:60,attack:65,def:50},
+{name:"Jeune tank",life:40,attack:80,def:1},
+{name:"Tank",life:70,attack:140,def:1},
+{name:"Tank d'élite",life:80,attack:160,def:1}
 ];
 
+// Armée disponible en tampon.
+let availableBuffer=Array(units.length).fill(0);
+
 function buildTable(){
-    const tbody=document.getElementById("armyTable");
-    tbody.innerHTML="";
+const tbody=document.getElementById("armyTable");
+tbody.innerHTML="";
 
-    units.forEach((u,i)=>{
-        const tr=document.createElement("tr");
-        tr.innerHTML=`
-            <td>${u.name}</td>
-            <td>
-                <input class="unit-input" type="number"
-                    min="0" step="1" value="0" id="unit${i}">
-            </td>
-            <td>${u.life}</td>
-            <td>${u.def}</td>
-        `;
-        tbody.appendChild(tr);
-    });
+units.forEach((u,i)=>{
+const tr=document.createElement("tr");
+tr.innerHTML=`
+<td>${u.name}</td>
+<td>
+<input class="unit-input" type="number"
+min="0" step="1" value="0" id="unit${i}">
+</td>`;
+tbody.appendChild(tr);
+});
 }
-
 buildTable();
 
+// Normalisation des noms pour l'importation.
 function normalize(str){
-    return str.toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g,"")
-        .replace(/[’']/g," ")
-        .replace(/\s+/g," ")
-        .trim();
+return str.toLowerCase()
+.normalize("NFD")
+.replace(/[\u0300-\u036f]/g,"")
+.replace(/[’']/g," ")
+.replace(/\s+/g," ").trim();
 }
 
-function openImport(){
-    document.getElementById("importOverlay").style.display="flex";
-    document.getElementById("armyPaste").focus();
+// Analyse du texte copié.
+function parseArmy(text){
+text=normalize(text);
+
+const parsed=Array(units.length).fill(0);
+let found=0;
+
+const sorted=units.map((u,i)=>({u,i}))
+.sort((a,b)=>b.u.name.length-a.u.name.length);
+
+for(const item of sorted){
+const words=normalize(item.u.name).split(" ");
+
+const pattern=words.map(w=>
+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"s?"
+).join("\\s+");
+
+const regex=new RegExp(
+"(\\d[\\d\\s\\u00a0]*)\\s+"+pattern+"(?![a-z])",
+"g"
+);
+
+let match;
+
+while((match=regex.exec(text))!==null){
+const number=parseInt(match[1].replace(/\s/g,""),10);
+
+if(Number.isFinite(number)){
+parsed[item.i]+=number;
+found++;
+}
+}
 }
 
-function closeImport(){
-    document.getElementById("importOverlay").style.display="none";
+return {parsed,found};
+}
+
+function openModal(id){
+document.getElementById(id).style.display="flex";
+}
+
+function closeModal(id){
+document.getElementById(id).style.display="none";
 }
 
 function importArmy(){
-    const text=document.getElementById("armyPaste").value;
-    const message=document.getElementById("importMessage");
+const text=document.getElementById("armyPaste").value;
+const message=document.getElementById("importMessage");
 
-    const parsed=Array(units.length).fill(0);
-    let found=0;
+const result=parseArmy(text);
 
-    // Reconnaissance des noms, du plus long au plus court.
-    const sorted=units.map((u,i)=>({u,i}))
-        .sort((a,b)=>b.u.name.length-a.u.name.length);
+if(result.found===0){
+message.textContent="Aucune unité reconnue.";
+return;
+}
 
-    // Les noms des unités sont reconnus au singulier comme au pluriel.
-    // Chaque mot peut prendre un s final.
-    for(const item of sorted){
-        const words=normalize(item.u.name).split(" ");
-        const pattern=words.map(w=>
-            w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"s?"
-        ).join("\\s+");
+result.parsed.forEach((n,i)=>{
+document.getElementById("unit"+i).value=n;
+});
 
-        const regex=new RegExp(
-            "(\\d[\\d\\s\\u00a0]*)\\s+"+pattern+"(?![a-z])",
-            "g"
-        );
+message.textContent=result.found+" groupe(s) importé(s).";
+setTimeout(()=>closeModal("importOverlay"),500);
+}
 
-        let match;
-        while((match=regex.exec(normalize(text)))!==null){
-            const number=parseInt(match[1].replace(/\s/g,""),10);
-            if(Number.isFinite(number)){
-                parsed[item.i]+=number;
-                found++;
-            }
-        }
-    }
+// Importation du tampon disponible.
+function importBuffer(){
+const text=document.getElementById("bufferPaste").value;
+const message=document.getElementById("bufferMessage");
 
-    if(found===0){
-        message.textContent="Aucune unité reconnue. Vérifie le texte copié.";
-        return;
-    }
+const result=parseArmy(text);
 
-    parsed.forEach((n,i)=>{
-        document.getElementById("unit"+i).value=n;
-    });
+if(result.found===0){
+message.textContent="Aucune unité reconnue.";
+return;
+}
 
-    message.textContent=found+" groupe(s) d'unités importé(s).";
-    setTimeout(closeImport,700);
+availableBuffer=result.parsed.slice();
+
+message.textContent=result.found+" groupe(s) importé(s).";
+setTimeout(()=>closeModal("bufferOverlay"),500);
 }
 
 function updateLifeLabel(){
-    const place=document.getElementById("place").value;
-    const labels={
-        terrain:"Bonus de vie en terrain (en %)",
-        dome:"Bonus de vie en dôme (en %)",
-        loge:"Bonus de vie en loge (en %)"
-    };
-    document.getElementById("lifeLabel").textContent=labels[place];
+const place=document.getElementById("place").value;
+
+const labels={
+terrain:"Bonus de vie en terrain (en %)",
+dome:"Bonus de vie en dôme (en %)",
+loge:"Bonus de vie en loge (en %)"
+};
+
+document.getElementById("lifeLabel").textContent=labels[place];
 }
 
 function getNumber(id){
-    const value=Number(document.getElementById(id).value);
-    if(!Number.isFinite(value)||value<0){
-        throw new Error("Les niveaux et bonus doivent être positifs.");
-    }
-    return value;
+const value=Number(document.getElementById(id).value);
+
+if(!Number.isFinite(value)||value<0){
+throw new Error("Les bonus et niveaux doivent être positifs.");
 }
 
-// Bonus calculé avec arrondi inférieur.
+return value;
+}
+
+// Bonus avec arrondi inférieur.
 function bonus(value,percent){
-    return Math.floor(value*percent/100);
+return Math.floor(value*percent/100);
 }
 
-// Dommages nécessaires pour tuer chaque unité.
-// Une unité meurt dès que plus de la moitié de ses vies
-// a été retirée.
-function damageToKillArmy(counts){
-    let total=0;
+// Arrondi dynamique supérieur.
+// Exemples :
+// 100 -> 10
+// 1000 -> 100
+// 1000000 -> 100000
+function roundDynamic(value){
+if(value<=0)return 0;
 
-    units.forEach((u,i)=>{
-        total+=counts[i]*(Math.floor(u.life/2)+1);
-    });
+const power=Math.floor(Math.log10(value));
+const step=Math.max(1,Math.pow(10,power-1));
 
-    return total;
-}
-
-// Plus petite FDF entière permettant d'atteindre les dégâts
-// requis, en tenant compte de l'arrondi inférieur du bonus.
-function requiredFDF(damage,percent){
-    let low=0;
-    let high=Math.ceil(damage);
-
-    while(low<high){
-        const mid=Math.floor((low+high)/2);
-        const total=mid+bonus(mid,percent);
-
-        if(total>=damage) high=mid;
-        else low=mid+1;
-    }
-
-    return low;
-}
-
-// Arrondi supérieur aux 100 000.
-function round100k(value){
-    return Math.ceil(value/100000)*100000;
+return Math.ceil(value/step)*step;
 }
 
 function format(n){
-    return Math.round(n).toLocaleString("fr-FR");
+return Math.round(n).toLocaleString("fr-FR");
+}
+
+// Dégâts nécessaires pour tuer toute l'armée.
+// Les unités sont détruites dans l'ordre donné.
+function damageToKillArmy(counts){
+let totalLife=0;
+let lastLife=0;
+
+for(let i=0;i<units.length;i++){
+if(counts[i]>0){
+totalLife+=counts[i]*units[i].life;
+lastLife=units[i].life;
+}
+}
+
+// Pour la dernière unité, plus de la moitié de ses vies
+// doit être retirée. Les précédentes doivent être éliminées.
+const lastThreshold=Math.floor(lastLife/2)+1;
+
+return totalLife-lastLife+lastThreshold;
+}
+
+// FDF minimale avant arrondi dynamique.
+function requiredFDF(damage,percent){
+let low=0;
+let high=Math.ceil(damage);
+
+while(low<high){
+const mid=Math.floor((low+high)/2);
+
+if(mid+bonus(mid,percent)>=damage){
+high=mid;
+}else{
+low=mid+1;
+}
+}
+
+return low;
+}
+
+// Calcul du tampon à sélectionner.
+// Chaque unité possède ses vies avec le bonus de vie.
+// On sélectionne les unités dans l'ordre de la liste.
+function calculateBuffer(damage,lifePercent){
+
+let remaining=damage;
+const selected=Array(units.length).fill(0);
+let totalAvailable=0;
+
+for(let i=0;i<units.length;i++){
+const u=units[i];
+const available=availableBuffer[i];
+
+// Bonus de vie arrondi inférieur pour chaque unité.
+const effectiveLife=u.life+bonus(u.life,lifePercent);
+
+totalAvailable+=available*effectiveLife;
+
+if(remaining<=0)continue;
+if(available===0)continue;
+
+const needed=Math.ceil(remaining/effectiveLife);
+const take=Math.min(needed,available);
+
+selected[i]=take;
+remaining-=take*effectiveLife;
+}
+
+return {
+selected,
+remaining:Math.max(0,remaining),
+totalAvailable
+};
 }
 
 function calculate(){
-    try{
-        const counts=units.map((u,i)=>{
-            const n=Number(document.getElementById("unit"+i).value);
-            if(!Number.isSafeInteger(n)||n<0){
-                throw new Error("Les nombres d'unités doivent être des entiers positifs.");
-            }
-            return n;
-        });
+try{
 
-        if(counts.every(n=>n===0)){
-            throw new Error("L'armée adverse est vide.");
-        }
+const counts=units.map((u,i)=>{
+const n=Number(document.getElementById("unit"+i).value);
 
-        const alliance=document.getElementById("enemyAlliance").value;
-        const enemyMandible=getNumber("enemyMandible");
-        const myMandible=getNumber("myMandible");
-        const myCarapace=getNumber("myCarapace");
-        const spec=getNumber("specialization");
-        const enemyLifeBonus=getNumber("enemyLifeBonus");
+if(!Number.isSafeInteger(n)||n<0){
+throw new Error("Les nombres d'unités doivent être des entiers positifs.");
+}
 
-        // BONUS DE VIE ADVERSE
-        let allianceLife=0;
-        if(alliance==="peace") allianceLife=10;
-        if(alliance==="neutral") allianceLife=5;
+return n;
+});
 
-        // Spécialisation adverse au maximum : 10 % de vie.
-        const enemyLifePercent=enemyLifeBonus+allianceLife+10;
+if(counts.every(n=>n===0)){
+throw new Error("L'armée adverse est vide.");
+}
 
-        // BONUS D'ATTAQUE DE L'ATTAQUANT
-        // Moral 10 % + mandibule + spécialisation sélectionnée.
-        const myAttackPercent=10+myMandible*5+spec;
+const alliance=document.getElementById("enemyAlliance").value;
+const enemyMandible=getNumber("enemyMandible");
+const myMandible=getNumber("myMandible");
+const myCarapace=getNumber("myCarapace");
+const spec=getNumber("specialization");
+const enemyLifeBonus=getNumber("enemyLifeBonus");
 
-        // Dégâts minimum pour détruire toute l'armée adverse.
-        const requiredDamage=damageToKillArmy(counts);
+// -------------------------
+// ATTAQUE
+// -------------------------
 
-        // FDF minimum avant arrondi.
-        const rawFDF=requiredFDF(requiredDamage,myAttackPercent);
+// Moral 10 % + mandibule + spécialisation sélectionnée.
+const myAttackPercent=10+myMandible*5+spec;
 
-        // FDF affichée arrondie.
-        const finalFDF=round100k(rawFDF);
-        const finalAttackBonus=bonus(finalFDF,myAttackPercent);
+// Dégâts nécessaires pour détruire l'armée adverse.
+const requiredDamage=damageToKillArmy(counts);
 
-        // RIPOSTE ADVERSE
-        // Défense de l'armée AVANT la salve 1.
-        let enemyDefense=0;
+// FDF minimale.
+const rawFDF=requiredFDF(requiredDamage,myAttackPercent);
 
-        units.forEach((u,i)=>{
-            enemyDefense+=counts[i]*u.def;
-        });
+// Arrondi dynamique.
+const finalFDF=roundDynamic(rawFDF);
 
-        // Alliance : guerrière +10 % riposte,
-        // neutre +5 %, pacifique/autre : 0 %.
-        let allianceRiposte=0;
-        if(alliance==="war") allianceRiposte=10;
-        if(alliance==="neutral") allianceRiposte=5;
+// Bonus d'attaque affiché.
+const finalAttackBonus=bonus(finalFDF,myAttackPercent);
 
-        // Moral 10 % + spécialisation 10 % + mandibule adverse
-        // + bonus d'alliance.
-        const enemyRipostePercent=
-            20+enemyMandible*5+allianceRiposte;
+// -------------------------
+// RIPOSTE ADVERSE
+// -------------------------
 
-        // Bonus de riposte arrondi inférieur.
-        const riposteDamage=
-            enemyDefense+bonus(enemyDefense,enemyRipostePercent);
+// Défense totale avant la première salve.
+let enemyDefense=0;
 
-        // BONUS DE VIE DU TAMPON
-        // Carapace personnelle + spécialisation au maximum.
-        const bufferLifePercent= myCarapace*5+10;
+units.forEach((u,i)=>{
+enemyDefense+=counts[i]*u.def;
+});
 
-        // Calcul des vies de base nécessaires pour absorber
-        // la totalité de la riposte.
-        const rawBuffer=Math.ceil(
-            riposteDamage/(1+bufferLifePercent/100)
-        );
+// Bonus d'alliance à la riposte.
+let allianceRiposte=0;
 
-        const finalBuffer=round100k(rawBuffer);
+if(alliance==="war")allianceRiposte=10;
+if(alliance==="neutral")allianceRiposte=5;
 
-        document.getElementById("attackResult").innerHTML=
-            `FDF : <span class="result-number">${format(finalFDF)}</span>
-            (+${format(finalAttackBonus)})`;
+// Moral 10 % + spécialisation 10 % + mandibule + alliance.
+const enemyRipostePercent=
+20+enemyMandible*5+allianceRiposte;
 
-        document.getElementById("bufferResult").innerHTML=
-            `Tampon : <span class="result-number">${format(finalBuffer)}</span> vies`;
+// Dégâts de la riposte.
+const riposteDamage=
+enemyDefense+bonus(enemyDefense,enemyRipostePercent);
 
-        document.getElementById("results").style.display="block";
+// -------------------------
+// TAMPON
+// -------------------------
 
-        document.getElementById("results").scrollIntoView({
-            behavior:"smooth",
-            block:"nearest"
-        });
+// Carapace + spécialisation maximale de 10 %.
+const bufferLifePercent=myCarapace*5+10;
 
-    }catch(error){
-        alert(error.message);
-    }
+// Vies de base nécessaires avant arrondi.
+const rawBuffer=Math.ceil(
+riposteDamage/(1+bufferLifePercent/100)
+);
+
+// Arrondi dynamique.
+const finalBuffer=roundDynamic(rawBuffer);
+
+// Sélection des unités disponibles.
+const bufferResult=calculateBuffer(
+riposteDamage,
+bufferLifePercent
+);
+
+// -------------------------
+// AFFICHAGE
+// -------------------------
+
+document.getElementById("attackResult").innerHTML=
+`FDF : <span class="result-number">${format(finalFDF)}</span> (+${format(finalAttackBonus)})`;
+
+document.getElementById("bufferResult").innerHTML=
+`Tampon : <span class="result-number">${format(finalBuffer)}</span> vies`;
+
+let html="";
+
+if(availableBuffer.every(n=>n===0)){
+html="<div>Aucun tampon disponible renseigné.</div>";
+}else{
+
+html+="<strong>Unités nécessaires :</strong><br>";
+
+if(bufferResult.remaining>0){
+
+html+="<span class='error'>Tampon insuffisant : il manque "+
+format(bufferResult.remaining)+" vies.</span>";
+
+}else{
+
+let hasUnits=false;
+
+units.forEach((u,i)=>{
+if(bufferResult.selected[i]>0){
+hasUnits=true;
+html+=format(bufferResult.selected[i])+" "+u.name+
+(bufferResult.selected[i]>1?"s":"")+"<br>";
+}
+});
+
+if(!hasUnits){
+html+="Aucune unité nécessaire.";
+}
+}
+}
+
+document.getElementById("bufferUnits").innerHTML=html;
+
+document.getElementById("results").style.display="block";
+
+document.getElementById("results").scrollIntoView({
+behavior:"smooth",
+block:"nearest"
+});
+
+}catch(error){
+alert(error.message);
+}
+}
+
+// Réinitialisation générale.
+function resetAll(){
+
+units.forEach((u,i)=>{
+document.getElementById("unit"+i).value=0;
+});
+
+availableBuffer=Array(units.length).fill(0);
+
+document.getElementById("enemyAlliance").value="other";
+document.getElementById("place").value="terrain";
+document.getElementById("enemyLifeBonus").value=0;
+document.getElementById("enemyMandible").value=0;
+document.getElementById("myMandible").value=0;
+document.getElementById("myCarapace").value=0;
+document.getElementById("specialization").value=0;
+
+document.getElementById("armyPaste").value="";
+document.getElementById("bufferPaste").value="";
+
+document.getElementById("results").style.display="none";
+
+updateLifeLabel();
 }
 </script>
 </body>
